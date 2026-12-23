@@ -3,7 +3,7 @@
 ## Repos
 | Repo | What's in it | Branches |
 |---|---|---|
-| `client-<name>` | One per client: their custom modules + pinned submodules | `main` (prod), `staging`, `feature/*` |
+| `client-<name>` | One per client: their custom modules + pinned submodules | `dev`, `staging`, `main` (prod) |
 | `planet-colors-addons` | Our reusable `pc_*` modules | one per Odoo version: `18.0`, `19.0`, `20.0` |
 
 ## Module naming
@@ -12,11 +12,12 @@
 - Client-only modules: `pc_<client>_<feature>`, e.g. `pc_<client>_invoice_layout`.
 
 ## Branches (client repos)
-- `main` = production. **Never push directly.**
-- `staging` = what the client tests. **Never push directly.**
-- Work on `feature/<issue#>-<short-name>` from `staging`, e.g. `feature/42-sale-discount`.
-- Hotfix: `hotfix/<issue#>-<short-name>` from `main`, merged to `main`, then back into `staging`.
-- Free plan note: GitHub does not *enforce* these rules on our private repos. We follow them by agreement; only leads merge.
+- `dev` = daily work. Anyone can push here. Use `feature/<issue#>-<short-name>` from `dev` and a PR when someone else should review it.
+- `staging` = what the client tests. **Never push directly.** Open a PR from `dev`.
+- `main` = production. **Never push directly.** Open a PR from `staging`.
+- Only leads move `staging` and `main`, by fast-forward. Don't use GitHub's merge button for these PRs: it adds a commit that `dev` doesn't have, so the next fast-forward fails.
+- Hotfix: a lead commits it on top of `main`, then merges `main` back into `dev` the same day.
+- Free plan note: GitHub does not *enforce* these rules on our private repos. We follow them by agreement; only leads release.
 
 ## Commit messages (Odoo style)
 ```
@@ -39,11 +40,11 @@ Examples:
 
 ## Pull request flow
 1. Open an issue (bug or change request) first.
-2. Branch from `staging`, commit in small steps, run `pre-commit run --all-files`.
-3. Open a PR into `staging` and fill the PR checklist (manifest version bump, migration, access rights, etc.).
-4. CI must be green (we don't merge red builds, even though Free can't block it).
-5. One lead reviews and merges. Test on the staging build (neutralized prod copy).
-6. Release: a lead opens `staging` -> `main`, merges after client sign-off, and tags the release.
+2. Work on `dev`, or on a feature branch with a PR into `dev`. Commit in small steps and run `pre-commit run --all-files`, if the repo uses it.
+3. For client testing, open a PR from `dev` to `staging` and fill in the PR checklist (manifest version bump, migration, access rights, etc.).
+4. CI must be green (we don't release red builds, even though Free can't block it).
+5. A lead reviews it and fast-forwards `staging`. GitHub then marks the PR as merged. Test on the staging build (neutralized prod copy).
+6. Release: open a PR from `staging` to `main`. After client sign-off, a lead fast-forwards `main` and tags the release.
 
 ## Module version numbers
 `<odoo version>.<major>.<minor>.<patch>`, e.g. `19.0.1.2.0`. Bump the version in every PR that changes
